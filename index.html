@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<title>今天吃什么</title>
+<style>
+:root {
+  --bg:#f5f5f7; --card:rgba(255,255,255,.82); --ink:#1d1d1f;
+  --muted:#86868b; --blue:#007aff; --line:rgba(60,60,67,.12);
+  --shadow:0 12px 36px rgba(30,40,60,.09);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",sans-serif;color:var(--ink);background:var(--bg)}
+body{min-height:100svh;padding-bottom:30px}
+button,input{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{width:min(100%,620px);margin:0 auto;padding:24px 20px 30px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 24px}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:650}
+h1{font-size:clamp(29px,7vw,38px);letter-spacing:-1.3px;margin:7px 0 0;font-weight:760}
+.top-icon{width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:var(--blue);box-shadow:0 3px 12px #0000000b;font-size:19px}
+.subtitle{color:var(--muted);font-size:14px;margin:9px 2px 0}
+.stage-card{position:relative;min-height:470px;height:min(68svh,590px);max-height:590px;border-radius:30px;background:linear-gradient(155deg,#fff 0%,#f1f4fa 100%);box-shadow:var(--shadow);overflow:hidden;border:1px solid rgba(255,255,255,.9)}
+.stage-card:before,.stage-card:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.stage-card:before{width:260px;height:260px;background:radial-gradient(circle,#dceaff88,transparent 70%);top:10%;left:-100px}
+.stage-card:after{width:300px;height:300px;background:radial-gradient(circle,#e9e2ff77,transparent 70%);right:-140px;bottom:-80px}
+.stage-label{position:absolute;z-index:2;top:22px;left:0;right:0;text-align:center;font-size:13px;color:var(--muted);font-weight:600}
+.food-orbit{position:absolute;inset:0;z-index:1}
+.food-chip{position:absolute;width:clamp(76px,21vw,112px);height:clamp(88px,24vw,126px);padding:6px 6px 8px;border-radius:19px;background:#ffffffdf;box-shadow:0 8px 22px #24324b17;border:1px solid #ffffff;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .2s,box-shadow .2s;overflow:hidden}
+.food-chip img{width:100%;height:calc(100% - 20px);object-fit:cover;border-radius:14px;background:#eef0f4}
+.food-chip span{font-size:11px;line-height:14px;font-weight:650;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-chip.active{transform:scale(1.09);box-shadow:0 0 0 3px #007aff55,0 12px 30px #007aff2b}
+.p0{left:7%;top:17%;transform:rotate(-8deg)} .p1{right:7%;top:17%;transform:rotate(8deg)}
+.p2{left:4%;top:46%;transform:rotate(6deg)} .p3{right:4%;top:46%;transform:rotate(-6deg)}
+.p4{left:15%;bottom:7%;transform:rotate(7deg)} .p5{right:15%;bottom:7%;transform:rotate(-7deg)}
+.p6{left:50%;top:8%;transform:translateX(-50%) rotate(2deg)}
+.p7{left:50%;bottom:7%;transform:translateX(-50%) rotate(-2deg)}
+.center-control{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(142px,39vw,184px);text-align:center}
+.draw-button{width:100%;aspect-ratio:1;border:0;border-radius:50%;color:#fff;background:linear-gradient(145deg,#2695ff,#0066e8 72%);box-shadow:0 12px 28px #007aff45,inset 0 2px 2px #ffffff55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:transform .18s,filter .18s}
+.draw-button:active{transform:scale(.96)}
+.draw-button:disabled{filter:grayscale(.3);opacity:.8}
+.draw-icon{font-size:30px;line-height:1}
+.draw-main{font-size:19px;font-weight:750;letter-spacing:.03em}
+.draw-sub{font-size:10px;opacity:.8}
+.center-hint{font-size:11px;color:var(--muted);margin-top:12px;white-space:nowrap}
+.below{display:flex;align-items:center;justify-content:space-between;padding:19px 4px 0}
+.count{font-size:13px;color:var(--muted)}
+.count strong{color:var(--ink);font-size:17px;margin-right:4px}
+.text-button{border:0;background:transparent;color:var(--blue);font-weight:650;font-size:14px;padding:8px 0}
+.page{display:none}.page.active{display:block}
+.settings-head{margin:4px 2px 22px}
+.settings-head h1{margin-bottom:8px}
+.settings-head p{color:var(--muted);font-size:14px;margin:0}
+.add-card{background:#fff;border:1px solid var(--line);border-radius:23px;padding:18px;box-shadow:0 6px 22px #00000006;margin-bottom:18px}
+.add-title{font-weight:700;font-size:16px;margin-bottom:14px}
+.add-row{display:flex;gap:12px;align-items:center}
+.upload-box{width:92px;height:92px;flex:none;border:1.5px dashed #b8c2d1;border-radius:17px;background:#f7f8fa;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--blue);gap:5px;overflow:hidden;position:relative}
+.upload-box .plus{font-size:26px;font-weight:300;line-height:1}
+.upload-box small{font-size:10px;color:var(--muted)}
+.upload-box img{position:absolute;width:100%;height:100%;object-fit:cover}
+.upload-box input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.add-fields{flex:1;min-width:0}
+.name-input{width:100%;height:46px;border:1px solid #e4e5e9;border-radius:12px;padding:0 13px;outline:none;background:#fafafa;font-size:14px}
+.name-input:focus{border-color:#80baff;box-shadow:0 0 0 3px #007aff16}
+.primary-small{margin-top:9px;width:100%;height:38px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:650;font-size:13px}
+.list-heading{display:flex;align-items:center;justify-content:space-between;margin:23px 3px 12px}
+.list-heading strong{font-size:17px}
+.list-heading span{font-size:12px;color:var(--muted)}
+.food-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.food-item{display:flex;align-items:center;gap:10px;min-width:0;background:#fff;padding:9px;border:1px solid var(--line);border-radius:16px}
+.food-item img{width:55px;height:55px;object-fit:cover;border-radius:11px;background:#eef0f4;flex:none}
+.food-info{min-width:0;flex:1}
+.food-info strong{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-info small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.delete-btn{border:0;background:#f5f5f7;color:#ff453a;border-radius:9px;width:28px;height:28px;flex:none;font-size:16px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:28px 10px;background:#fff;border-radius:16px;font-size:13px}
+.back-home{display:inline-flex;align-items:center;gap:6px;border:0;background:#fff;color:var(--blue);border-radius:12px;padding:9px 13px;margin:0 0 18px;font-size:14px;font-weight:650;box-shadow:0 3px 12px #0000000b}
+.back-home span{font-size:23px;line-height:14px}
+body.modal-open{overflow:hidden}
+.modal-backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,24,32,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .26s ease,visibility .26s ease}
+.modal-backdrop.show{opacity:1;visibility:visible;pointer-events:auto}
+.result-modal{position:relative;width:min(100%,340px);max-height:calc(100svh - 48px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:25px 22px 22px;border-radius:28px;background:linear-gradient(165deg,#fff 0%,#f3f6fc 100%);box-shadow:0 28px 68px rgba(20,30,50,.28);border:1px solid rgba(255,255,255,.9);text-align:center;transform:translateY(16px) scale(.955);transition:transform .34s cubic-bezier(.22,1.08,.36,1)}
+.modal-backdrop.show .result-modal{transform:translateY(0) scale(1)}
+.congrats{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:650}
+#resultTitle{font-size:23px;letter-spacing:-.5px;margin:8px 0 15px;font-weight:760}
+#resultImage{display:block;width:100%;aspect-ratio:4/3;max-height:38svh;object-fit:cover;border-radius:19px;background:#eef0f4;box-shadow:0 8px 22px #24324b1a}
+#resultImage:not([src]),#resultImage[src=""]{display:none}
+.result-name{font-size:19px;font-weight:720;line-height:1.35;margin:15px 0 20px;overflow-wrap:anywhere;word-break:break-word}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1;min-width:0;height:46px;border:0;border-radius:14px;font-size:15px;font-weight:680;transition:transform .16s,filter .16s}
+.modal-actions button:active{transform:scale(.97)}
+.again{background:#eef0f4;color:var(--ink)}
+.confirm{background:var(--blue);color:#fff;box-shadow:0 8px 20px #007aff38}
+.toast{position:fixed;left:50%;bottom:32px;z-index:60;max-width:calc(100% - 40px);padding:11px 18px;border-radius:14px;background:rgba(29,29,31,.9);color:#fff;font-size:13px;font-weight:600;line-height:1.4;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,12px);transition:opacity .22s ease,transform .22s ease}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:600px){.app{padding-top:34px}.stage-card{height:560px}.food-chip{width:112px;height:126px}}
+@media(max-width:380px){.app{padding-left:14px;padding-right:14px}.stage-card{min-height:430px}.food-chip{width:76px;height:88px;border-radius:15px}.food-chip img{border-radius:11px}.food-list{gap:8px}.food-item{gap:7px;padding:7px}.food-item img{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="homePage" class="page active">
+    <header class="topbar">
+      <div><div class="eyebrow">FOOD DECISION</div><h1>今天吃什么？</h1><p class="subtitle">把选择交给一点点好运气。</p></div>
+      <button class="top-icon" id="goSettings" aria-label="打开设置">⚙</button>
+    </header>
+    <div class="stage-card">
+      <div class="stage-label" id="stageLabel">今日美食候选 · 随机选择</div>
+      <div class="food-orbit" id="foodOrbit"></div>
+      <div class="center-control">
+        <button class="draw-button" id="drawButton">
+          <span class="draw-icon">✦</span><span class="draw-main" id="drawText">开始抽奖</span><span class="draw-sub">LET'S EAT</span>
+        </button>
+        <div class="center-hint" id="centerHint">点击按钮，看看今天的幸运美食</div>
+      </div>
+    </div>
+    <div class="below"><div class="count"><strong id="foodCount">0</strong>道美食参与抽选</div><button class="text-button" id="manageLink">管理我的餐品 ›</button></div>
+  </section>
+
+  <section id="settingsPage" class="page">
+    <header class="settings-head">
+      <button class="back-home" id="backHome" type="button"><span aria-hidden="true">‹</span> 返回首页</button>
+      <div class="eyebrow">YOUR COLLECTION</div><h1>餐品设置</h1><p>添加喜欢的餐品，让每一次选择都有惊喜。</p>
+    </header>
+    <div class="add-card">
+      <div class="add-title">添加一道餐品</div>
+      <div class="add-row">
+        <label class="upload-box" for="photoInput"><span class="plus">＋</span><small>上传照片</small><img id="preview" alt="" hidden><input id="photoInput" type="file" accept="image/*"></label>
+        <div class="add-fields"><input class="name-input" id="foodName" maxlength="24" placeholder="输入餐品名称" autocomplete="off"><button class="primary-small" id="addFood">添加餐品</button></div>
+      </div>
+    </div>
+    <div class="list-heading"><strong>我的餐品</strong><span id="listCount">0 道餐品</span></div>
+    <div class="food-list" id="foodList"></div>
+  </section>
+</main>
+
+
+
+<div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="result-modal">
+    <div class="congrats">✦ TODAY'S LUCKY FOOD ✦</div>
+    <h2 id="resultTitle">今天就吃这个！</h2>
+    <img id="resultImage" alt="抽中的餐品">
+    <div class="result-name" id="resultName"></div>
+    <div class="modal-actions"><button class="again" id="closeModal">再想想</button><button class="confirm" id="acceptResult">就吃这个！</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'food-lottery-items-v1';
+const fallbackFoods = [
+  {id:'demo1',name:'番茄牛腩饭',image:makeSvg('🍅','番茄牛腩饭','#ffe6dc')},
+  {id:'demo2',name:'日式拉面',image:makeSvg('🍜','日式拉面','#fff0d8')},
+  {id:'demo3',name:'香煎鸡排',image:makeSvg('🍗','香煎鸡排','#fbe6d0')},
+  {id:'demo4',name:'寿司拼盘',image:makeSvg('🍣','寿司拼盘','#fce4e4')},
+  {id:'demo5',name:'麻辣火锅',image:makeSvg('🍲','麻辣火锅','#ffe1d7')},
+  {id:'demo6',name:'牛肉汉堡',image:makeSvg('🍔','牛肉汉堡','#f8e8c8')}
+];
+function makeSvg(emoji,label,bg){
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="100%" height="100%" rx="22" fill="${bg}"/><text x="160" y="112" text-anchor="middle" font-size="76">${emoji}</text><text x="160" y="190" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" fill="#554b46">${label}</text></svg>`;
+ return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+}
+let foods = loadFoods();
+let selectedPhoto = '';
+let spinning = false;
+let spinTimer = null;
+const $ = id => document.getElementById(id);
+function loadFoods(){
+ try { const saved=localStorage.getItem(STORAGE_KEY); return saved ? JSON.parse(saved) : [...fallbackFoods]; }
+ catch(e){return [...fallbackFoods]}
+}
+function saveFoods(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(foods));}catch(e){showToast('存储空间不足，请尝试使用较小的图片');}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ $('foodCount').textContent=foods.length;
+ $('listCount').textContent=foods.length+' 道餐品';
+ const orbit=$('foodOrbit'); orbit.innerHTML='';
+ const positions=['p0','p1','p2','p3','p4','p5','p6','p7'];
+ const display=foods.slice(0,8);
+ display.forEach((food,i)=>{
+   const el=document.createElement('div'); el.className='food-chip '+positions[i]; el.dataset.id=food.id;
+   el.innerHTML=`<img src="${food.image}" alt=""><span>${escapeHtml(food.name)}</span>`;
+   orbit.appendChild(el);
+ });
+ if(foods.length>8){
+   const more=document.createElement('div');more.className='food-chip p7';more.style.background='#ffffffed';
+   more.innerHTML=`<span style="font-size:22px;color:#007aff">+${foods.length-8}</span><span>更多餐品</span>`;orbit.appendChild(more);
+ }
+ $('foodList').innerHTML='';
+ if(!foods.length){$('foodList').innerHTML='<div class="empty">还没有餐品，先添加几道喜欢的美食吧。</div>';}
+ foods.forEach(food=>{
+   const item=document.createElement('div');item.className='food-item';
+   item.innerHTML=`<img src="${food.image}" alt=""><div class="food-info"><strong>${escapeHtml(food.name)}</strong><small>已加入抽奖池</small></div><button class="delete-btn" aria-label="删除${escapeHtml(food.name)}" data-delete="${food.id}">×</button>`;
+   $('foodList').appendChild(item);
+ });
+}
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),2100);}
+function switchPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+$('backHome').addEventListener('click',()=>switchPage('homePage'));
+$('goSettings').addEventListener('click',()=>switchPage('settingsPage'));
+$('manageLink').addEventListener('click',()=>switchPage('settingsPage'));
+$('photoInput').addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){showToast('请选择图片文件');return;}
+ if(file.size>8*1024*1024){showToast('图片请控制在 8MB 以内');e.target.value='';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{selectedPhoto=reader.result;$('preview').src=selectedPhoto;$('preview').hidden=false;};
+ reader.readAsDataURL(file);
+});
+$('addFood').addEventListener('click',()=>{
+ const name=$('foodName').value.trim();
+ if(!name){showToast('请先输入餐品名称');$('foodName').focus();return;}
+ if(foods.some(f=>f.name.toLowerCase()===name.toLowerCase())){showToast('这道餐品已经添加过了');return;}
+ if(foods.length>=60){showToast('最多添加 60 道餐品');return;}
+ foods.push({id:'food_'+Date.now()+'_'+Math.random().toString(16).slice(2),name,image:selectedPhoto||makeSvg('🍽️',name,'#e9edf5')});
+ saveFoods();render();$('foodName').value='';$('photoInput').value='';selectedPhoto='';$('preview').hidden=true;$('preview').src='';showToast('添加成功');
+});
+$('foodName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addFood').click();});
+$('foodList').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-delete]');if(!btn)return;
+ const food=foods.find(f=>f.id===btn.dataset.delete);if(!food)return;
+ foods=foods.filter(f=>f.id!==btn.dataset.delete);saveFoods();render();showToast('已删除 '+food.name);
+});
+function draw(){
+ if(spinning)return;
+ if(foods.length<2){showToast('至少添加两道餐品再开始抽奖');switchPage('settingsPage');return;}
+ spinning=true;$('drawButton').disabled=true;$('drawText').textContent='抽选中';$('centerHint').textContent='好运正在赶来…';$('stageLabel').textContent='正在为你寻找今日美味';
+ const chips=[...document.querySelectorAll('.food-chip[data-id]')];
+ let tick=0;let duration=3300;let start=performance.now();let lastIndex=-1;
+ function step(now){
+   const elapsed=now-start;const progress=Math.min(1,elapsed/duration);
+   const interval=55+Math.pow(progress,2.4)*330;
+   if(now-(step.last||0)>=interval){
+     chips.forEach(c=>c.classList.remove('active'));
+     const index=Math.floor(Math.random()*chips.length);
+     chips[index]?.classList.add('active');lastIndex=index;step.last=now;
+   }
+   if(progress<1){requestAnimationFrame(step);}
+   else{
+     const winner=foods[Math.floor(Math.random()*foods.length)];
+     chips.forEach(c=>c.classList.toggle('active',c.dataset.id===winner.id));
+     setTimeout(()=>showWinner(winner),380);
+   }
+ }
+ requestAnimationFrame(step);
+}
+function showWinner(food){
+ spinning=false;$('drawButton').disabled=false;$('drawText').textContent='再抽一次';$('centerHint').textContent='命中今日幸运美食！';$('stageLabel').textContent='今日幸运餐品已揭晓';
+ $('resultImage').src=food.image;$('resultImage').alt=food.name;$('resultName').textContent=food.name;$('resultModal').classList.add('show');document.body.classList.add('modal-open');
+}
+$('drawButton').addEventListener('click',draw);
+function closeResult(){ $('resultModal').classList.remove('show');document.body.classList.remove('modal-open');$('stageLabel').textContent='今日美食候选 · 随机选择';}
+$('closeModal').addEventListener('click',closeResult);
+$('acceptResult').addEventListener('click',()=>{closeResult();showToast('决定啦，今天就吃它！');});
+$('resultModal').addEventListener('click',e=>{if(e.target===$('resultModal'))closeResult();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeResult();});
+render();
+</script>
+</body>
+</html>
